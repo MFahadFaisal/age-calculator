@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Age Calculator</title>
+
+  <!-- Luxon -->
+  <script src="https://cdn.jsdelivr.net/npm/luxon@3/build/global/luxon.min.js"></script>
+  <!-- Flatpickr datepicker -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --purple: #7c3aed;
+      --cyan: #06b6d4;
+      --pink: #ec4899;
+      --bg: #030712;
+    }
+
+    body {
+      font-family: 'Space Grotesk', sans-serif;
+      min-height: 100vh;
+      background: var(--bg);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+
+    /* ── ORBS ── */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.15;
+      pointer-events: none;
+      z-index: 0;
+      animation: orbFloat 8s ease-in-out infinite;
+    }
+    .orb-1 { width: 500px; height: 500px; background: var(--purple); top: -150px; left: -150px; }
+    .orb-2 { width: 400px; height: 400px; background: var(--cyan); bottom: -100px; right: -100px; animation-delay: 3s; }
+    .orb-3 { width: 300px; height: 300px; background: var(--pink); top: 50%; left: 50%; transform: translate(-50%,-50%); animation-delay: 1.5s; }
+
+    @keyframes orbFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-30px); }
+    }
+
+    /* ── WRAPPER ── */
+    .wrapper {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 520px;
+    }
+
+    /* ── HEADER ── */
+    .header {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .header .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 16px;
+      background: rgba(124,58,237,0.1);
+      border: 1px solid rgba(124,58,237,0.3);
+      border-radius: 100px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #a78bfa;
+      margin-bottom: 16px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .header h1 {
+      font-size: clamp(36px, 6vw, 52px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .header h1 span {
+      background: linear-gradient(135deg, var(--purple), var(--cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .header p {
+      margin-top: 10px;
+      font-size: 15px;
+      color: rgba(255,255,255,0.4);
+    }
+
+    /* ── CARD ── */
+    .card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 28px;
+      padding: 40px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 0 80px rgba(124,58,237,0.08);
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 10%; right: 10%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--purple), var(--cyan), transparent);
+      opacity: 0.5;
+    }
+
+    /* ── FORM ── */
+    .form-group { margin-bottom: 24px; }
+
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: rgba(255,255,255,0.4);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 10px;
+    }
+
+    /* Flatpickr override */
+    .flatpickr-input {
+      width: 100%;
+      padding: 15px 18px;
+      background: rgba(255,255,255,0.05) !important;
+      border: 1px solid rgba(255,255,255,0.08) !important;
+      border-radius: 14px !important;
+      color: #fff !important;
+      font-size: 16px !important;
+      font-family: 'Space Grotesk', sans-serif !important;
+      font-weight: 500 !important;
+      outline: none !important;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .flatpickr-input:focus {
+      border-color: var(--purple) !important;
+      background: rgba(124,58,237,0.08) !important;
+      box-shadow: 0 0 0 3px rgba(124,58,237,0.15), 0 0 20px rgba(124,58,237,0.1) !important;
+    }
+
+    /* Flatpickr calendar theme */
+    .flatpickr-calendar {
+      background: #0d0d1a !important;
+      border: 1px solid rgba(255,255,255,0.1) !important;
+      border-radius: 16px !important;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6) !important;
+      font-family: 'Space Grotesk', sans-serif !important;
+    }
+
+    .flatpickr-day {
+      color: rgba(255,255,255,0.7) !important;
+      border-radius: 8px !important;
+    }
+
+    .flatpickr-day:hover {
+      background: rgba(124,58,237,0.2) !important;
+      border-color: transparent !important;
+    }
+
+    .flatpickr-day.selected {
+      background: linear-gradient(135deg, var(--purple), var(--cyan)) !important;
+      border-color: transparent !important;
+    }
+
+    .flatpickr-months .flatpickr-month,
+    .flatpickr-weekdays,
+    span.flatpickr-weekday {
+      background: transparent !important;
+      color: rgba(255,255,255,0.5) !important;
+    }
+
+    .flatpickr-current-month input.cur-year,
+    .flatpickr-current-month .flatpickr-monthDropdown-months {
+      color: #fff !important;
+      font-family: 'Space Grotesk', sans-serif !important;
+      font-weight: 700 !important;
+    }
+
+    .flatpickr-monthDropdown-months { background: #0d0d1a !important; }
+
+    .flatpickr-prev-month svg, .flatpickr-next-month svg { fill: rgba(255,255,255,0.5) !important; }
+    .flatpickr-prev-month:hover svg, .flatpickr-next-month:hover svg { fill: #fff !important; }
+
+    .flatpickr-day.flatpickr-disabled { color: rgba(255,255,255,0.15) !important; }
+
+    /* ── ERROR ── */
+    .error-msg {
+      display: none;
+      margin-top: 8px;
+      font-size: 13px;
+      color: #f87171;
+      padding: 10px 14px;
+      background: rgba(248,113,113,0.1);
+      border: 1px solid rgba(248,113,113,0.2);
+      border-radius: 10px;
+    }
+
+    /* ── BUTTON ── */
+    .btn {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, var(--purple), var(--cyan));
+      border: none;
+      border-radius: 14px;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: 'Space Grotesk', sans-serif;
+      letter-spacing: 0.02em;
+      transition: all 0.2s;
+      box-shadow: 0 0 30px rgba(124,58,237,0.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 0 40px rgba(124,58,237,0.5); }
+    .btn:hover::before { opacity: 1; }
+    .btn:active { transform: translateY(0); }
+
+    /* ── RESULT ── */
+    .result {
+      display: none;
+      margin-top: 28px;
+      background: linear-gradient(135deg, rgba(124,58,237,0.08), rgba(6,182,212,0.08));
+      border: 1px solid rgba(124,58,237,0.2);
+      border-radius: 20px;
+      padding: 28px;
+      text-align: center;
+      animation: resultIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .result::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 20%; right: 20%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--purple), var(--cyan), transparent);
+    }
+
+    @keyframes resultIn {
+      from { opacity: 0; transform: translateY(20px) scale(0.95); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .result-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: rgba(255,255,255,0.35);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin-bottom: 20px;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .result-item {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 14px;
+      padding: 16px 10px;
+    }
+
+    .result-num {
+      font-size: 36px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #a78bfa, #06b6d4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+
+    .result-lbl {
+      font-size: 12px;
+      color: rgba(255,255,255,0.35);
+      margin-top: 4px;
+      font-weight: 500;
+    }
+
+    .result-summary {
+      font-size: 13px;
+      color: rgba(255,255,255,0.3);
+      padding-top: 16px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      line-height: 1.6;
+    }
+
+    .result-summary span {
+      color: #a78bfa;
+      font-weight: 600;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      position: relative;
+      z-index: 1;
+      margin-top: 32px;
+      text-align: center;
+      font-size: 13px;
+      color: rgba(255,255,255,0.15);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <div class="wrapper">
+    <div class="header">
+      <div class="badge">✦ Powered by Luxon</div>
+      <h1>Age <span>Calculator</span></h1>
+      <p>Find out your exact age in years, months & days</p>
+    </div>
+
+    <div class="card">
+      <div class="form-group">
+        <label>Your Birthdate</label>
+        <input type="text" id="datepicker" placeholder="Select your birthdate..." readonly/>
+        <div class="error-msg" id="error-msg"></div>
+      </div>
+
+      <button class="btn" onclick="calculateAge()">Calculate My Age →</button>
+
+      <div class="result" id="result">
+        <div class="result-title">Your Exact Age</div>
+        <div class="result-grid">
+          <div class="result-item">
+            <div class="result-num" id="res-years">0</div>
+            <div class="result-lbl">Years</div>
+          </div>
+          <div class="result-item">
+            <div class="result-num" id="res-months">0</div>
+            <div class="result-lbl">Months</div>
+          </div>
+          <div class="result-item">
+            <div class="result-num" id="res-days">0</div>
+            <div class="result-lbl">Days</div>
+          </div>
+        </div>
+        <div class="result-summary" id="res-summary"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>© 2025 Age Calculator · Built with Luxon & Flatpickr</footer>
+
+  <script>
+    const { DateTime } = luxon;
+
+    // Init Flatpickr
+    flatpickr("#datepicker", {
+      dateFormat: "Y-m-d",
+      maxDate: "today",
+      disableMobile: true,
+      animate: true,
+    });
+
+    function calculateAge() {
+      const errorEl = document.getElementById('error-msg');
+      const resultEl = document.getElementById('result');
+      const val = document.getElementById('datepicker').value;
+
+      // Hide previous results
+      errorEl.style.display = 'none';
+      resultEl.style.display = 'none';
+
+      // Validation
+      if (!val) {
+        errorEl.textContent = '⚠️ Please select your birthdate first.';
+        errorEl.style.display = 'block';
+        return;
+      }
+
+      const birth = DateTime.fromISO(val);
+      const today = DateTime.now();
+
+      if (!birth.isValid) {
+        errorEl.textContent = '⚠️ Invalid date. Please select a valid birthdate.';
+        errorEl.style.display = 'block';
+        return;
+      }
+
+      if (birth > today) {
+        errorEl.textContent = '⚠️ Birthdate cannot be in the future.';
+        errorEl.style.display = 'block';
+        return;
+      }
+
+      // Calculate using Luxon diff
+      const diff = today.diff(birth, ['years', 'months', 'days']).toObject();
+      const years  = Math.floor(diff.years);
+      const months = Math.floor(diff.months);
+      const days   = Math.floor(diff.days);
+
+      // Total calculations
+      const totalMonths = Math.floor(today.diff(birth, 'months').months);
+      const totalDays   = Math.floor(today.diff(birth, 'days').days);
+      const totalWeeks  = Math.floor(totalDays / 7);
+
+      // Next birthday
+      let nextBirthday = birth.set({ year: today.year });
+      if (nextBirthday <= today) nextBirthday = nextBirthday.plus({ years: 1 });
+      const daysUntilBirthday = Math.ceil(nextBirthday.diff(today, 'days').days);
+
+      document.getElementById('res-years').textContent  = years;
+      document.getElementById('res-months').textContent = months;
+      document.getElementById('res-days').textContent   = days;
+
+      document.getElementById('res-summary').innerHTML = `
+        You have lived <span>${totalDays.toLocaleString()} days</span> · 
+        <span>${totalWeeks.toLocaleString()} weeks</span> · 
+        <span>${totalMonths.toLocaleString()} months</span><br/>
+        🎂 Your next birthday is in <span>${daysUntilBirthday} days</span>
+      `;
+
+      // Re-trigger animation
+      resultEl.style.animation = 'none';
+      resultEl.offsetHeight;
+      resultEl.style.animation = '';
+      resultEl.style.display = 'block';
+    }
+
+    // Allow Enter key
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Enter') calculateAge();
+    });
+  </script>
+</body>
+</html>
